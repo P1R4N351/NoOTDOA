@@ -4,6 +4,8 @@ Receive-only **LTE downlink timing and four-pass co-channel successive interfere
 
 Part of [`P1R4N351/Piranesi-SDR-Suite v15.0.0`](https://github.com/P1R4N351/Piranesi-SDR-Suite). That release reports a decoder footprint of **14,631 B `.text+.rodata` and 0 B `.bss`**. Callers supply the decoder workspace. Output consists of RF, synchronization, timing, and channel measurements.
 
+Version 1.0.1 validates FFT and capture sizes, timing inputs, and the 100 kHz EARFCN raster. The same decoder source is included in [Piranesi-SDR-Suite v15.0.1](https://github.com/P1R4N351/Piranesi-SDR-Suite/releases/tag/v15.0.1).
+
 ## Host Verification (`-std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion`)
 
 ```sh
