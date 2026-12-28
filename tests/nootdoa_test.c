@@ -346,6 +346,42 @@ static void test8_fault_injections(nootdoa_ws_t *ws)
 	printf("[TEST 8] fault_injections_7_of_7: %d/7 rejected (0 false cells) OK\n", rej);
 }
 
+static void test9_public_api_boundaries(nootdoa_ws_t *ws)
+{
+	float fft[6] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f };
+	const float original[6] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f };
+	nootdoa_fft_radix2(fft, 3, -1);
+	assert(memcmp(fft, original, sizeof(fft)) == 0);
+
+	nootdoa_scan_out_t out = { .n_cells = 1u };
+	assert(nootdoa_scan_15m(ws, (int)NOOTDOA_MAX_15M + 8, 0u, 0u, 0.0f, &out) == -1);
+	assert(out.n_cells == 0u);
+	memset(ws->iq15, 0, sizeof(ws->iq15));
+	assert(nootdoa_scan_15m(ws, (int)NOOTDOA_MAX_15M, 0u, 0u, 0.0f, &out) == 0);
+	assert(nootdoa_scan_15m(ws, 4096, 0u, 0u, NAN, &out) == -1);
+	static uint32_t words[46080];
+	assert(nootdoa_scan_16m(ws, words, 46080, 0u, 0u, NAN, 0.0f, &out) == -1);
+	assert(nootdoa_scan_16m(ws, words, 46080, 0u, 0u, 0.0f, INFINITY, &out) == -1);
+
+	const nootdoa_xband_res_t bad_toa = nootdoa_xband_rstd(1, 0.0f, 1200001, NAN, 2400001, 0.0f, 240.0, 0.0f);
+	const nootdoa_xband_res_t bad_clock = nootdoa_xband_rstd(1, 0.0f, 1200001, 0.0f, 2400001, 0.0f, NAN, 0.0f);
+	const nootdoa_xband_res_t bad_ppb = nootdoa_xband_rstd(1, 0.0f, 1200001, 0.0f, 2400001, 0.0f, 240.0, 1e9f);
+	assert(!bad_toa.valid && !bad_clock.valid && !bad_ppb.valid);
+	assert(bad_toa.xband_rstd_ns == 0.0f && bad_clock.bracket_ms == 0.0f);
+
+	assert(nootdoa_freq_to_earfcn(1930000u) == 600u);
+	assert(nootdoa_freq_to_earfcn(1989900u) == 1199u);
+	assert(nootdoa_freq_to_earfcn(1879900u) == 1949u);
+	assert(nootdoa_freq_to_earfcn(2689900u) == 41589u);
+	assert(nootdoa_freq_to_earfcn(2199900u) == 67335u);
+	assert(nootdoa_freq_to_earfcn(1990000u) == 0u);
+	assert(nootdoa_freq_to_earfcn(1880000u) == 0u);
+	assert(nootdoa_freq_to_earfcn(2690000u) == 0u);
+	assert(nootdoa_freq_to_earfcn(2200000u) == 0u);
+	assert(nootdoa_freq_to_earfcn(1937550u) == 0u);
+	printf("[TEST 9] public API rejects invalid sizes, timing inputs, and off-grid frequencies OK\n");
+}
+
 int main(void)
 {
 	static nootdoa_ws_t ws;
@@ -358,6 +394,7 @@ int main(void)
 	test6_single_cell_multipath_zero_ghosts(&ws);
 	test7_xband_pingpong_rstd_closure();
 	test8_fault_injections(&ws);
+	test9_public_api_boundaries(&ws);
 	printf("ALL NOOTDOA TESTS PASSED\n");
 	return 0;
 }
