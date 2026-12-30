@@ -18,3 +18,9 @@ test: build/nootdoa_test p10
 
 clean:
 	rm -rf build
+
+.PHONY: tx_test
+tx_test:
+	$(CC) -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -Iinclude src/softsim_gate.c src/nootdoa_ta_fusion.c tests/test_tx_variant.c -lm -o /tmp/NoOTDOA_tx_test
+	/tmp/NoOTDOA_tx_test
+	rm -f /tmp/NoOTDOA_tx_test
